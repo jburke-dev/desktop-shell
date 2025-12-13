@@ -1,0 +1,9 @@
+[workspace]
+members = ["crates/my-crate"]
+resolver = "3"
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["Johan Burke <jburke.create@gmail.com"]
+license = "MIT"
+repository = "https://forgejo.apps.chesurah.net/jburke-dev/desktop-shell"
