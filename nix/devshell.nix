@@ -17,7 +17,6 @@
           commitizen.enable = true;
           nixfmt-rfc-style.enable = true;
           rustfmt.enable = true;
-          clippy.enable = true;
           markdownlint = {
             enable = true;
             settings.configuration = {
@@ -31,6 +30,10 @@
         inputsFrom = [
           config.pre-commit.devShell
           nciOutputs."project".devShell
+        ];
+        buildInputs = with pkgs; [
+          gtk4
+          pkg-config
         ];
       };
     };

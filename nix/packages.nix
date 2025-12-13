@@ -5,9 +5,9 @@
       nciOutputs = config.nci.outputs;
     in
     {
-      packages.default = nciOutputs."my-crate".packages.release;
+      packages.default = nciOutputs."desktop-shell".packages.release;
       apps.default = {
-        program = "${config.packages.default}/bin/main";
+        program = "${config.packages.default}/bin/desktop-shell";
       };
     };
 }

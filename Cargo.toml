@@ -1,9 +1,12 @@
 [workspace]
-members = ["crates/my-crate"]
 resolver = "3"
+members = ["crates/desktop-shell"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 authors = ["Johan Burke <jburke.create@gmail.com"]
 license = "MIT"
 repository = "https://forgejo.apps.chesurah.net/jburke-dev/desktop-shell"
+[workspace.dependencies]
+gtk4 = "0.10.3"
+gtk4-layer-shell = "0.7.1"
