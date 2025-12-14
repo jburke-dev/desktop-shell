@@ -1,6 +1,4 @@
-use crate::{
-    Command, HyprctlClient, Workspace, client::commands::parse_json_response, types::Client,
-};
+use crate::{Command, Workspace, client::commands::parse_json_response, types::Client};
 
 #[derive(Debug, Clone)]
 pub struct GetWorkspaces;

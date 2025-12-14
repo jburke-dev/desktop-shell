@@ -1,0 +1,11 @@
+@use '../common' as *;
+
+.status-bar {
+  font-weight: bold;
+  font-size: 1.3em;
+  margin: 0px 2px 2px 2px;
+
+  label {
+    padding: 2px 5px;
+  }
+}

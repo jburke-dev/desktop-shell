@@ -10,3 +10,6 @@ repository.workspace = true
 gtk4 = { workspace = true }
 gtk4-layer-shell = { workspace = true }
 hyprland-ipc = { path = "../hyprland-ipc" }
+
+[build-dependencies]
+grass = "0.13.4"

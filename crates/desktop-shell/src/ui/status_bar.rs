@@ -1,12 +1,9 @@
 use gtk4::{
     ApplicationWindow, Label,
-    glib::{MainContext, Priority},
-    prelude::GtkWindowExt,
+    prelude::{GtkWindowExt, WidgetExt},
 };
 use gtk4_layer_shell::LayerShell;
-use hyprland_ipc::{
-    Event, EventManager, EventType, HyprctlClient, client::info::GetActiveWindow, types::Client,
-};
+use hyprland_ipc::{Event, EventManager, EventType, HyprctlClient, client::info::GetActiveWindow};
 
 pub struct StatusBar {
     window: ApplicationWindow,
@@ -42,6 +39,7 @@ impl StatusBar {
 
     fn build_ui(&self) {
         self.window.set_child(Some(&self.title_label));
+        self.window.add_css_class("status-bar");
     }
 
     fn setup_hyprland_listener(&self, event_manager: EventManager) {
