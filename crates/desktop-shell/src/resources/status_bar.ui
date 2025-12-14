@@ -5,7 +5,19 @@
       <class name="status-bar" />
     </style>
     <child>
-      <object class="GtkLabel" id="window_title">
+      <object class="GtkCenterBox">
+        <property name="start-widget">
+          <object class="GtkBox">
+          </object>
+        </property>
+        <property name="center-widget">
+          <object class="WindowTitle" id="window_title">
+          </object>
+        </property>
+        <property name="end-widget">
+          <object class="GtkBox">
+          </object>
+        </property>
       </object>
     </child>
   </template>

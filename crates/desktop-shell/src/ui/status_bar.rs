@@ -1,6 +1,7 @@
-use gtk4::{CompositeTemplate, Label, gio, prelude::WidgetExt, subclass::prelude::*};
+pub mod window_title;
+
+use gtk4::{CompositeTemplate, gio, prelude::*, subclass::prelude::*};
 use gtk4_layer_shell::LayerShell;
-use hyprland_ipc::{Event, EventManager, EventType, HyprctlClient, client::info::GetActiveWindow};
 
 mod imp {
     use glib::subclass;
@@ -11,7 +12,7 @@ mod imp {
     #[template(resource = "/net/chesurah/shell/status_bar.ui")]
     pub struct StatusBar {
         #[template_child]
-        pub window_title: TemplateChild<Label>,
+        pub window_title: gtk4::TemplateChild<window_title::WindowTitle>,
     }
 
     #[glib::object_subclass]
@@ -68,35 +69,7 @@ impl StatusBar {
             .unwrap()
     }
 
-    pub fn setup_hyprland(&self, event_manager: EventManager) {
-        let imp = self.imp();
-        let title_label = imp.window_title.get();
-
-        // Set initial window title from active window
-        if let Ok(client) = HyprctlClient::new() {
-            if let Ok(window) = client.send_command(GetActiveWindow) {
-                title_label.set_text(&window.title);
-            }
-        }
-
-        // Subscribe to WindowTitle2 events
-        {
-            let title_label = title_label.clone();
-            event_manager.subscribe(EventType::WindowTitle2, move |event| {
-                if let Event::WindowTitle2 { title, .. } = event {
-                    title_label.set_text(&title);
-                }
-            });
-        }
-
-        // Subscribe to ActiveWindow events
-        {
-            let title_label = title_label.clone();
-            event_manager.subscribe(EventType::ActiveWindow, move |event| {
-                if let Event::ActiveWindow { title, .. } = event {
-                    title_label.set_text(&title);
-                }
-            });
-        }
+    pub fn setup_hyprland(&self, event_manager: hyprland_ipc::EventManager) {
+        self.imp().window_title.setup_hyprland(event_manager);
     }
 }
