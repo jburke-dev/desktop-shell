@@ -1,73 +1,102 @@
-use gtk4::{
-    ApplicationWindow, Label,
-    prelude::{GtkWindowExt, WidgetExt},
-};
+use gtk4::{CompositeTemplate, Label, gio, prelude::WidgetExt, subclass::prelude::*};
 use gtk4_layer_shell::LayerShell;
 use hyprland_ipc::{Event, EventManager, EventType, HyprctlClient, client::info::GetActiveWindow};
 
-pub struct StatusBar {
-    window: ApplicationWindow,
-    title_label: Label,
+mod imp {
+    use glib::subclass;
+
+    use super::*;
+
+    #[derive(Default, CompositeTemplate)]
+    #[template(resource = "/net/chesurah/shell/status_bar.ui")]
+    pub struct StatusBar {
+        #[template_child]
+        pub window_title: TemplateChild<Label>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for StatusBar {
+        const NAME: &'static str = "StatusBar";
+        type Type = super::StatusBar;
+        type ParentType = gtk4::ApplicationWindow;
+        type Interfaces = (gio::Initable,);
+
+        fn class_init(klass: &mut Self::Class) {
+            klass.bind_template();
+        }
+
+        fn instance_init(obj: &subclass::InitializingObject<Self>) {
+            obj.init_template();
+        }
+    }
+
+    impl ObjectImpl for StatusBar {
+        fn constructed(&self) {
+            self.parent_constructed();
+
+            // Setup layer shell
+            let obj = self.obj();
+            obj.init_layer_shell();
+            obj.set_layer(gtk4_layer_shell::Layer::Top);
+            obj.set_anchor(gtk4_layer_shell::Edge::Top, true);
+            obj.set_anchor(gtk4_layer_shell::Edge::Left, true);
+            obj.set_anchor(gtk4_layer_shell::Edge::Right, true);
+            obj.set_exclusive_zone(30);
+        }
+    }
+
+    impl WidgetImpl for StatusBar {}
+    impl WindowImpl for StatusBar {}
+    impl ApplicationWindowImpl for StatusBar {}
+    impl InitableImpl for StatusBar {
+        fn init(&self, _cancellable: Option<&gio::Cancellable>) -> Result<(), glib::Error> {
+            Ok(())
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct StatusBar(ObjectSubclass<imp::StatusBar>) @extends gtk4::ApplicationWindow, gtk4::Window, gtk4::Widget,
+        @implements gio::Initable, gio::ActionGroup, gio::ActionMap, gtk4::Accessible, gtk4::Buildable, gtk4::ConstraintTarget, gtk4::Native, gtk4::Root, gtk4::ShortcutManager;
 }
 
 impl StatusBar {
-    pub fn new(app: &gtk4::Application, event_manager: EventManager) -> Self {
-        let window = ApplicationWindow::builder()
-            .application(app)
-            .title("Status Bar")
-            .build();
-
-        let title_label = Label::new(Some("Status bar"));
-        let status_bar = Self {
-            window,
-            title_label,
-        };
-        status_bar.setup_layer_shell();
-        status_bar.build_ui();
-        status_bar.setup_hyprland_listener(event_manager);
-        status_bar
+    pub fn new(app: &gtk4::Application) -> Self {
+        gio::Initable::builder()
+            .property("application", app)
+            .build(gio::Cancellable::NONE)
+            .unwrap()
     }
 
-    fn setup_layer_shell(&self) {
-        self.window.init_layer_shell();
-        self.window.set_layer(gtk4_layer_shell::Layer::Top);
-        self.window.set_anchor(gtk4_layer_shell::Edge::Top, true);
-        self.window.set_anchor(gtk4_layer_shell::Edge::Left, true);
-        self.window.set_anchor(gtk4_layer_shell::Edge::Right, true);
-        self.window.set_exclusive_zone(30); // TODO: update status bar height
-    }
+    pub fn setup_hyprland(&self, event_manager: EventManager) {
+        let imp = self.imp();
+        let title_label = imp.window_title.get();
 
-    fn build_ui(&self) {
-        self.window.set_child(Some(&self.title_label));
-        self.window.add_css_class("status-bar");
-    }
-
-    fn setup_hyprland_listener(&self, event_manager: EventManager) {
+        // Set initial window title from active window
         if let Ok(client) = HyprctlClient::new() {
             if let Ok(window) = client.send_command(GetActiveWindow) {
-                self.title_label.set_text(&window.title);
+                title_label.set_text(&window.title);
             }
         }
 
+        // Subscribe to WindowTitle2 events
         {
-            let title_label = self.title_label.clone();
+            let title_label = title_label.clone();
             event_manager.subscribe(EventType::WindowTitle2, move |event| {
                 if let Event::WindowTitle2 { title, .. } = event {
                     title_label.set_text(&title);
                 }
             });
         }
+
+        // Subscribe to ActiveWindow events
         {
-            let title_label = self.title_label.clone();
+            let title_label = title_label.clone();
             event_manager.subscribe(EventType::ActiveWindow, move |event| {
                 if let Event::ActiveWindow { title, .. } = event {
                     title_label.set_text(&title);
                 }
             });
         }
-    }
-
-    pub fn present(&self) {
-        self.window.present();
     }
 }

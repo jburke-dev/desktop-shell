@@ -3,6 +3,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 fn main() {
+    glib_build_tools::compile_resources(
+        &["src/resources/"],
+        "src/resources/resources.gresource.xml",
+        "desktop-shell.gresource",
+    );
     let src_dir = Path::new("src/styles");
     let out_dir = env::var("OUT_DIR").unwrap();
     let dest_path = Path::new(&out_dir).join("style.css");

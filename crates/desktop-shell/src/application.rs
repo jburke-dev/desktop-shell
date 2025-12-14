@@ -2,8 +2,12 @@ use crate::ui::status_bar::StatusBar;
 use gtk4::{
     CssProvider,
     gdk::Display,
-    gio::prelude::{ApplicationExt, ApplicationExtManual},
+    gio::{
+        prelude::{ApplicationExt, ApplicationExtManual},
+        resources_register_include,
+    },
     glib,
+    prelude::GtkWindowExt,
 };
 use hyprland_ipc::EventManager;
 
@@ -15,6 +19,8 @@ pub struct Application {
 
 impl Application {
     pub fn new() -> Self {
+        resources_register_include!("desktop-shell.gresource")
+            .expect("Failed to register resources");
         let app = gtk4::Application::builder().application_id(APP_ID).build();
 
         let event_manager = EventManager::new();
@@ -36,7 +42,7 @@ impl Application {
         });
     }
 
-    fn on_startup(app: &gtk4::Application) {
+    fn on_startup(_app: &gtk4::Application) {
         let provider = CssProvider::new();
         provider.load_from_data(include_str!(concat!(env!("OUT_DIR"), "/style.css")));
 
@@ -48,7 +54,8 @@ impl Application {
     }
 
     fn on_activate(app: &gtk4::Application, event_manager: EventManager) {
-        let status_bar = StatusBar::new(app, event_manager.clone());
+        let status_bar = StatusBar::new(app);
+        status_bar.setup_hyprland(event_manager.clone());
         status_bar.present();
 
         let _ = event_manager.start();
