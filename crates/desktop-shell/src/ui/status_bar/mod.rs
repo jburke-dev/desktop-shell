@@ -3,6 +3,7 @@ use gtk4_layer_shell::LayerShell;
 
 pub struct StatusBar {
     window: ApplicationWindow,
+    title_label: Label,
 }
 
 impl StatusBar {
@@ -12,7 +13,11 @@ impl StatusBar {
             .title("Status Bar")
             .build();
 
-        let status_bar = Self { window };
+        let title_label = Label::new(Some("Status bar"));
+        let status_bar = Self {
+            window,
+            title_label,
+        };
         status_bar.setup_layer_shell();
         status_bar.build_ui();
         status_bar
@@ -28,8 +33,7 @@ impl StatusBar {
     }
 
     fn build_ui(&self) {
-        let label = Label::new(Some("Status bar"));
-        self.window.set_child(Some(&label));
+        self.window.set_child(Some(&self.title_label));
     }
 
     pub fn present(&self) {
