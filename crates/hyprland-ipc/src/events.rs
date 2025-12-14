@@ -3,8 +3,9 @@ use std::{
     io::{BufRead, BufReader},
     os::unix::net::UnixStream,
     sync::{Arc, Mutex},
-    thread,
 };
+
+use async_channel::{Receiver, Sender};
 
 use crate::sockets::Socket;
 
@@ -45,6 +46,8 @@ define_events! {
     FullscreenChanged { fullscreen: bool },
     WindowTitle { address: String },
     WindowTitle2 { address: String, title: String },
+    ActiveWindow { class: String, title: String },
+    ActiveWindow2 { address: String }
 }
 
 fn split_data(data: &str, count: usize) -> Option<Vec<String>> {
@@ -100,36 +103,34 @@ impl Event {
             event_name, data;
             "workspace" => WorkspaceChanged { workspace_name },
             "windowtitle" => WindowTitle { address },
-            "windowtitle2" => WindowTitle2 { address, title })
+            "windowtitlev2" => WindowTitle2 { address, title },
+            "activewindow" => ActiveWindow { class, title },
+            "activewindowv2" => ActiveWindow2 { address })
     }
 }
 
-pub fn subscribe<F>(mut callback: F) -> crate::types::Result<()>
-where
-    F: FnMut(Event) + Send + 'static,
-{
-    let event_socket = Socket::Event.get_socket_path()?;
-    thread::spawn(move || {});
-    Ok(())
-}
-
-type Callback = Box<dyn Fn(Event) + Send + 'static>;
+type Callback = Box<dyn Fn(Event) + 'static>;
 
 #[derive(Clone)]
 pub struct EventManager {
     callbacks: Arc<Mutex<HashMap<EventType, Vec<Callback>>>>,
+    sender: Sender<Event>,
+    receiver: Receiver<Event>,
 }
 
 impl EventManager {
     pub fn new() -> Self {
+        let (sender, receiver) = async_channel::unbounded();
         Self {
             callbacks: Arc::new(Mutex::new(HashMap::new())),
+            sender,
+            receiver,
         }
     }
 
     pub fn subscribe<F>(&self, event_type: EventType, callback: F)
     where
-        F: Fn(Event) + Send + 'static,
+        F: Fn(Event) + 'static,
     {
         let mut callbacks = self.callbacks.lock().unwrap();
         callbacks
@@ -140,29 +141,50 @@ impl EventManager {
 
     pub fn start(&self) -> crate::types::Result<()> {
         let event_socket = Socket::Event.get_socket_path()?;
+        let sender = self.sender.clone();
+
+        // Blocking I/O thread: reads from socket and sends to channel
+        gio::spawn_blocking(move || {
+            if let Ok(stream) = UnixStream::connect(event_socket) {
+                let reader = BufReader::new(stream);
+
+                for line in reader.lines() {
+                    if let Ok(event_str) = line {
+                        let event = Event::parse(&event_str);
+                        if event.event_type().is_some() {
+                            println!("{}", format!("event received: {event:?}"));
+                            let _ = sender.send_blocking(event);
+                        } else {
+                            println!("Failed to parse event line {}", event_str);
+                        }
+                    } else {
+                        println!("Failed to read line");
+                    }
+                }
+            } else {
+                println!("Couldn't connect to event socket");
+            }
+        });
+
+        // Main loop receiver: receives events and invokes callbacks on main thread
+        let receiver = self.receiver.clone();
         let callbacks = self.callbacks.clone();
+        glib::spawn_future_local(async move {
+            while let Ok(event) = receiver.recv().await {
+                let Some(event_type) = event.event_type() else {
+                    continue;
+                };
 
-        thread::spawn(move || {
-            let stream = UnixStream::connect(event_socket).unwrap();
-            let reader = BufReader::new(stream);
-
-            for line in reader.lines() {
-                if let Ok(event_str) = line {
-                    let event = Event::parse(&event_str);
-                    let Some(event_type) = event.event_type() else {
-                        continue;
-                    };
-
-                    if let Ok(callbacks) = callbacks.lock() {
-                        if let Some(handlers) = callbacks.get(&event_type) {
-                            for handler in handlers {
-                                handler(event.clone());
-                            }
+                if let Ok(callbacks) = callbacks.lock() {
+                    if let Some(handlers) = callbacks.get(&event_type) {
+                        for handler in handlers {
+                            handler(event.clone());
                         }
                     }
                 }
             }
         });
+
         Ok(())
     }
 }

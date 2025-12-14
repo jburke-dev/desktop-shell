@@ -1,3 +1,5 @@
+use serde::Deserialize;
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("Environment variable not set: {0}")]
@@ -9,3 +11,28 @@ pub enum Error {
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+#[derive(Debug, Deserialize)]
+pub struct Workspace {
+    pub id: i32,
+    pub name: String,
+    pub monitor: String,
+    pub windows: i32,
+    #[serde(rename = "hasfullscreen")]
+    pub has_fullscreen: bool,
+    #[serde(rename = "lastwindow")]
+    pub last_window: String,
+    #[serde(rename = "lastwindowtitle")]
+    pub last_window_title: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Client {
+    pub address: String,
+    pub mapped: bool,
+    pub title: String,
+    pub class: String,
+    pub floating: bool,
+    pub pseudo: bool,
+    pub monitor: i32,
+}

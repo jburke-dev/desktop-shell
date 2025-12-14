@@ -3,6 +3,6 @@ pub mod events;
 mod sockets;
 pub mod types;
 
-pub use client::Client;
+pub use client::{HyprctlClient, commands::Command};
 pub use events::{Event, EventManager, EventType};
-pub use types::Error;
+pub use types::{Error, Result, Workspace};

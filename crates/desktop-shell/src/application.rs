@@ -34,7 +34,7 @@ impl Application {
     }
 
     fn on_activate(app: &gtk4::Application, event_manager: EventManager) {
-        let status_bar = StatusBar::new(app);
+        let status_bar = StatusBar::new(app, event_manager.clone());
         status_bar.present();
 
         let _ = event_manager.start();
