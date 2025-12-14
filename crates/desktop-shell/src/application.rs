@@ -1,5 +1,7 @@
 use crate::ui::status_bar::StatusBar;
 use gtk4::{
+    CssProvider,
+    gdk::Display,
     gio::prelude::{ApplicationExt, ApplicationExtManual},
     glib,
 };
@@ -29,8 +31,20 @@ impl Application {
     fn setup_signals(&self) {
         let event_manager = self.event_manager.clone();
         self.app.connect_activate(move |app| {
+            Self::on_startup(app);
             Self::on_activate(app, event_manager.clone());
         });
+    }
+
+    fn on_startup(app: &gtk4::Application) {
+        let provider = CssProvider::new();
+        provider.load_from_data(include_str!(concat!(env!("OUT_DIR"), "/style.css")));
+
+        gtk4::style_context_add_provider_for_display(
+            &Display::default().expect("Could not connect to a display"),
+            &provider,
+            gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
     }
 
     fn on_activate(app: &gtk4::Application, event_manager: EventManager) {

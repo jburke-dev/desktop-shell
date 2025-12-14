@@ -2,7 +2,7 @@ pub mod commands;
 pub mod dispatch;
 pub mod info;
 
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 
