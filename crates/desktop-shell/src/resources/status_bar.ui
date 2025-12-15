@@ -15,7 +15,7 @@
           </object>
         </property>
         <property name="end-widget">
-          <object class="GtkBox">
+          <object class="Clock" id="clock">
           </object>
         </property>
       </object>

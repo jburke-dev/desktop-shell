@@ -11,6 +11,7 @@ gtk4 = { workspace = true }
 gtk4-layer-shell = { workspace = true }
 glib = { workspace = true }
 hyprland-ipc = { path = "../hyprland-ipc" }
+chrono = { workspace = true }
 
 [build-dependencies]
 grass = "0.13.4"

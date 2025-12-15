@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="Clock" parent="GtkWidget">
+    <child>
+      <object class="GtkMenuButton" id="menu_button">
+        <property name="popover">
+          <object class="GtkPopover">
+            <child>
+              <object class="GtkCalendar" id="calendar">
+              </object>
+            </child>
+          </object>
+        </property>
+        <child>
+          <object class="GtkBox">
+            <property name="spacing">8</property>
+            <child>
+              <object class="GtkLabel" id="clock_short">
+              </object>
+            </child>
+            <child>
+              <object class="GtkRevealer" id="clock_extended_revealer">
+                <property name="transition-type">slide-left</property>
+                <property name="transition-duration">200</property>
+                <child>
+                  <object class="GtkLabel" id="clock_extended">
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

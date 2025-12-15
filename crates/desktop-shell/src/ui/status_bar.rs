@@ -1,3 +1,4 @@
+pub mod clock;
 pub mod window_title;
 
 use gtk4::{CompositeTemplate, gio, prelude::*, subclass::prelude::*};
@@ -23,6 +24,7 @@ mod imp {
         type Interfaces = (gio::Initable,);
 
         fn class_init(klass: &mut Self::Class) {
+            clock::Clock::ensure_type();
             klass.bind_template();
         }
 

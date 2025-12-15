@@ -2,6 +2,7 @@
 <gresources>
   <gresource prefix="/net/chesurah/shell">
     <file compressed="true" preprocess="xml-stripblanks">window_title.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">clock.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">status_bar.ui</file>
   </gresource>
 </gresources>
