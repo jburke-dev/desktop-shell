@@ -1,5 +1,7 @@
 use gtk4::{CompositeTemplate, prelude::*, subclass::prelude::*};
-use hyprland_ipc::{Event, EventManager, EventType, HyprctlClient, client::info::GetActiveWindow};
+use hyprland_ipc::{
+    Event, EventManager, EventType, HyprctlClient, HyprlandListener, client::info::GetActiveWindow,
+};
 
 pub(crate) mod imp {
     use glib::subclass;
@@ -44,8 +46,8 @@ glib::wrapper! {
         @implements gtk4::Accessible, gtk4::Buildable, gtk4::ConstraintTarget;
 }
 
-impl WindowTitle {
-    pub fn setup_hyprland(&self, event_manager: EventManager) {
+impl HyprlandListener for WindowTitle {
+    fn setup_hyprland(&self, event_manager: EventManager) {
         let imp = self.imp();
         let title_label = imp.window_title.get();
 

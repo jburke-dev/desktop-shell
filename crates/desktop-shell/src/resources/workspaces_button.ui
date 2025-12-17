@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="WorkspacesButton" parent="GtkButton">
+    <child>
+      <object class="GtkLabel" id="workspace_id">
+      </object>
+    </child>
+  </template>
+</interface>
