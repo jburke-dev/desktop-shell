@@ -52,7 +52,8 @@ define_events! {
     WindowTitle { address: String },
     WindowTitle2 { address: String, title: String },
     ActiveWindow { class: String, title: String },
-    ActiveWindow2 { address: String }
+    ActiveWindow2 { address: String },
+    FocusedMonitor2 { monitor_name: String, workspace_id: i32 }
 }
 
 fn split_data(data: &str, count: usize) -> Option<Vec<String>> {
@@ -128,7 +129,8 @@ impl FromStr for Event {
             "windowtitle" => WindowTitle { address: String },
             "windowtitlev2" => WindowTitle2 { address: String, title: String },
             "activewindow" => ActiveWindow { class: String, title: String },
-            "activewindowv2" => ActiveWindow2 { address: String })
+            "activewindowv2" => ActiveWindow2 { address: String },
+            "focusedmonv2" => FocusedMonitor2 { monitor_name: String, workspace_id: i32 })
     }
 }
 

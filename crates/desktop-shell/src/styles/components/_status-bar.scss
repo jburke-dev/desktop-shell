@@ -8,4 +8,14 @@
   label {
     padding: 2px 5px;
   }
+
+  .workspaces {
+    button {
+      border-radius: 0;
+
+      &.workspace-active {
+        border-bottom: 2px solid $fg;
+      }
+    }
+  }
 }

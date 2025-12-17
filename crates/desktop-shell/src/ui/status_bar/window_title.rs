@@ -51,14 +51,12 @@ impl HyprlandListener for WindowTitle {
         let imp = self.imp();
         let title_label = imp.window_title.get();
 
-        // Set initial window title from active window
         if let Ok(client) = HyprctlClient::new() {
             if let Ok(window) = client.send_command(INFO.active_window) {
                 title_label.set_text(&window.title);
             }
         }
 
-        // Subscribe to WindowTitle2 events
         {
             let title_label = title_label.clone();
             event_manager.subscribe(EventType::WindowTitle2, move |event| {
@@ -68,7 +66,6 @@ impl HyprlandListener for WindowTitle {
             });
         }
 
-        // Subscribe to ActiveWindow events
         {
             let title_label = title_label.clone();
             event_manager.subscribe(EventType::ActiveWindow, move |event| {

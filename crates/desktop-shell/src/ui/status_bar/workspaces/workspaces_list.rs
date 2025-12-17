@@ -1,8 +1,11 @@
 use gtk4::{prelude::*, subclass::prelude::*};
 use hyprland_ipc::client::info::INFO;
-use hyprland_ipc::{DispatchCommands, HyprctlClient, HyprlandListener, WorkspaceArg};
+use hyprland_ipc::{
+    DispatchCommands, Event, EventType, HyprctlClient, HyprlandListener, WorkspaceArg,
+};
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 pub(crate) mod imp {
     use super::*;
@@ -52,15 +55,12 @@ impl HyprlandListener for Workspaces {
                     let button = super::WorkspacesButton::new();
                     button.set_workspace_id(workspace.id);
 
-                    // Connect click handler to switch workspaces
                     button.connect_clicked(|btn| {
                         let workspace_id = btn.get_workspace_id();
-                        println!("Click received: {}", workspace_id);
 
                         if let Ok(client) = HyprctlClient::new() {
                             let command =
                                 DispatchCommands::workspace(WorkspaceArg::Id { id: workspace_id });
-                            println!("Command: {}", command);
                             if let Err(e) = client.send_command(command) {
                                 println!("Failed to switch workspace: {}", e);
                             }
@@ -70,7 +70,47 @@ impl HyprlandListener for Workspaces {
                     buttons.insert(workspace.id, button.clone());
                     self.append(&button);
                 }
+
+                if let Ok(active_workspace) = client.send_command(INFO.active_workspace) {
+                    if let Some(button) = buttons.get(&active_workspace.id) {
+                        button.add_css_class("workspace-active");
+                    }
+                }
             }
+        }
+
+        let update_active_workspace = Rc::new({
+            let widget = self.clone();
+            move |workspace_id: i32| {
+                let imp = widget.imp();
+                let buttons = imp.buttons.borrow();
+
+                for button in buttons.values() {
+                    button.remove_css_class("workspace-active");
+                }
+
+                if let Some(button) = buttons.get(&workspace_id) {
+                    button.add_css_class("workspace-active");
+                }
+            }
+        });
+
+        {
+            let update = update_active_workspace.clone();
+            event_manager.subscribe(EventType::WorkspaceChanged2, move |event| {
+                if let Event::WorkspaceChanged2 { workspace_id, .. } = event {
+                    update(workspace_id);
+                }
+            });
+        }
+
+        {
+            let update = update_active_workspace.clone();
+            event_manager.subscribe(EventType::FocusedMonitor2, move |event| {
+                if let Event::FocusedMonitor2 { workspace_id, .. } = event {
+                    update(workspace_id);
+                }
+            });
         }
     }
 }

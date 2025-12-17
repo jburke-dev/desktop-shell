@@ -8,6 +8,9 @@
       <object class="GtkCenterBox">
         <property name="start-widget">
           <object class="Workspaces" id="workspaces">
+            <style>
+              <class name="workspaces" />
+            </style>
           </object>
         </property>
         <property name="center-widget">
