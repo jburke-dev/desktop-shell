@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod dispatch;
 pub mod info;
 
 use std::io::{BufReader, Read, Write};
@@ -6,6 +7,10 @@ use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 
 use crate::client::commands::Command;
+pub use crate::client::{
+    dispatch::{Dispatch, DispatchCommands, WorkspaceArg},
+    info::INFO,
+};
 use crate::sockets::Socket;
 
 pub struct HyprctlClient {

@@ -1,6 +1,6 @@
 use gtk4::{prelude::*, subclass::prelude::*};
 use hyprland_ipc::client::info::INFO;
-use hyprland_ipc::{HyprctlClient, HyprlandListener};
+use hyprland_ipc::{DispatchCommands, HyprctlClient, HyprlandListener, WorkspaceArg};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -51,6 +51,22 @@ impl HyprlandListener for Workspaces {
                 for workspace in workspaces {
                     let button = super::WorkspacesButton::new();
                     button.set_workspace_id(workspace.id);
+
+                    // Connect click handler to switch workspaces
+                    button.connect_clicked(|btn| {
+                        let workspace_id = btn.get_workspace_id();
+                        println!("Click received: {}", workspace_id);
+
+                        if let Ok(client) = HyprctlClient::new() {
+                            let command =
+                                DispatchCommands::workspace(WorkspaceArg::Id { id: workspace_id });
+                            println!("Command: {}", command);
+                            if let Err(e) = client.send_command(command) {
+                                println!("Failed to switch workspace: {}", e);
+                            }
+                        }
+                    });
+
                     buttons.insert(workspace.id, button.clone());
                     self.append(&button);
                 }

@@ -10,10 +10,6 @@ pub trait Command {
     type Response: FromStr<Err = crate::types::Error>;
 }
 
-pub fn parse_json_response<T: DeserializeOwned>(response: String) -> crate::types::Result<T> {
-    Ok(serde_json::from_str(&response)?)
-}
-
 #[derive(Debug, Clone)]
 pub struct Keyword {
     pub keyword: String,

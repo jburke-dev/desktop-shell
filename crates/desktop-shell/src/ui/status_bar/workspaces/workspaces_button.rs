@@ -1,5 +1,6 @@
 use gtk4::{prelude::*, subclass::prelude::*};
 pub(crate) mod imp {
+    use std::cell::Cell;
     use std::cell::RefCell;
 
     use glib::Binding;
@@ -11,6 +12,7 @@ pub(crate) mod imp {
         #[template_child]
         pub workspace_id: TemplateChild<gtk4::Label>,
         pub bindings: RefCell<Vec<Binding>>,
+        pub workspace_id_value: Cell<i32>,
     }
 
     #[glib::object_subclass]
@@ -36,15 +38,7 @@ pub(crate) mod imp {
 
     impl WidgetImpl for WorkspacesButton {}
 
-    impl ButtonImpl for WorkspacesButton {
-        fn activate(&self) {
-            self.parent_activate()
-        }
-
-        fn clicked(&self) {
-            self.parent_clicked()
-        }
-    }
+    impl ButtonImpl for WorkspacesButton {}
 }
 
 glib::wrapper! {
@@ -61,5 +55,10 @@ impl WorkspacesButton {
     pub fn set_workspace_id(&self, id: i32) {
         let imp = self.imp();
         imp.workspace_id.set_label(&id.to_string());
+        imp.workspace_id_value.set(id);
+    }
+
+    pub fn get_workspace_id(&self) -> i32 {
+        self.imp().workspace_id_value.get()
     }
 }
