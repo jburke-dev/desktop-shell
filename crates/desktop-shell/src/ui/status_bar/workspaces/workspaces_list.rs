@@ -1,5 +1,5 @@
 use gtk4::{prelude::*, subclass::prelude::*};
-use hyprland_ipc::client::info::GetWorkspaces;
+use hyprland_ipc::client::info::INFO;
 use hyprland_ipc::{HyprctlClient, HyprlandListener};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -42,7 +42,7 @@ glib::wrapper! {
 impl HyprlandListener for Workspaces {
     fn setup_hyprland(&self, event_manager: hyprland_ipc::EventManager) {
         if let Ok(client) = HyprctlClient::new() {
-            if let Ok(mut workspaces) = client.send_command(GetWorkspaces) {
+            if let Ok(mut workspaces) = client.send_command(INFO.workspaces) {
                 workspaces.sort_by_key(|w| w.id);
 
                 let imp = self.imp();

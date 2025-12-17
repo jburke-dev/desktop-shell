@@ -1,7 +1,9 @@
 use std::{
     collections::HashMap,
+    convert::Infallible,
     io::{BufRead, BufReader},
     os::unix::net::UnixStream,
+    str::FromStr,
     sync::{Arc, Mutex},
 };
 
@@ -91,30 +93,30 @@ macro_rules! parse_events {
                         $(
                             let $field = match parse_field!(iter.next().unwrap(), $ty) {
                                 Ok(v) => v,
-                                Err(_) => return Event::Unknown { raw: format!("{}>>{}", $event_name, $data) }
+                                Err(_) => return Ok(Event::Unknown { raw: format!("{}>>{}", $event_name, $data) })
                             };
                         )+
-                        Event::$variant {
+                        Ok(Event::$variant {
                             $(
                                 $field,
                             )+
-                        }
+                        })
                     } else {
-                        Event::Unknown { raw: format!("{}>>{}", $event_name, $data) }
+                        Ok(Event::Unknown { raw: format!("{}>>{}", $event_name, $data) })
                     }
                 }
             )+
-            _ => Event::Unknown { raw: format!("{}>>{}", $event_name, $data) }
+            _ => Ok(Event::Unknown { raw: format!("{}>>{}", $event_name, $data) })
         }
     };
 }
 
-impl Event {
-    pub fn parse(line: &str) -> Self {
-        let Some((event_name, data)) = line.split_once(">>") else {
-            return Event::Unknown {
-                raw: line.to_string(),
-            };
+impl FromStr for Event {
+    type Err = Infallible;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let Some((event_name, data)) = s.split_once(">>") else {
+            return Ok(Event::Unknown { raw: s.to_string() });
         };
         parse_events!(
             event_name, data;
@@ -171,9 +173,8 @@ impl EventManager {
 
                 for line in reader.lines() {
                     if let Ok(event_str) = line {
-                        let event = Event::parse(&event_str);
+                        let event: Event = event_str.parse().unwrap();
                         if event.event_type().is_some() {
-                            println!("{}", format!("event received: {event:?}"));
                             let _ = sender.send_blocking(event);
                         } else {
                             println!("Failed to parse event line {}", event_str);

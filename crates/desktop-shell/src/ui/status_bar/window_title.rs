@@ -1,6 +1,6 @@
 use gtk4::{CompositeTemplate, prelude::*, subclass::prelude::*};
 use hyprland_ipc::{
-    Event, EventManager, EventType, HyprctlClient, HyprlandListener, client::info::GetActiveWindow,
+    Event, EventManager, EventType, HyprctlClient, HyprlandListener, client::info::INFO,
 };
 
 pub(crate) mod imp {
@@ -53,7 +53,7 @@ impl HyprlandListener for WindowTitle {
 
         // Set initial window title from active window
         if let Ok(client) = HyprctlClient::new() {
-            if let Ok(window) = client.send_command(GetActiveWindow) {
+            if let Ok(window) = client.send_command(INFO.active_window) {
                 title_label.set_text(&window.title);
             }
         }
