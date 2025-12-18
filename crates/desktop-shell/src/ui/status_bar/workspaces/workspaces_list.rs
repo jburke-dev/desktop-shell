@@ -4,7 +4,7 @@ use hyprland_ipc::{
     DispatchCommands, Event, EventType, HyprctlClient, HyprlandListener, WorkspaceArg,
 };
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 pub(crate) mod imp {
@@ -12,7 +12,7 @@ pub(crate) mod imp {
 
     #[derive(Default)]
     pub struct Workspaces {
-        pub buttons: RefCell<HashMap<i32, super::super::WorkspacesButton>>,
+        pub buttons: RefCell<BTreeMap<i32, super::super::WorkspacesButton>>,
     }
 
     #[glib::object_subclass]
@@ -42,6 +42,23 @@ glib::wrapper! {
         @implements gtk4::Accessible, gtk4::Buildable, gtk4::ConstraintTarget, gtk4::Orientable;
 }
 
+fn create_button(workspace_id: i32) -> super::WorkspacesButton {
+    let button = super::WorkspacesButton::new();
+    button.set_workspace_id(workspace_id);
+
+    button.connect_clicked(|btn| {
+        let workspace_id = btn.get_workspace_id();
+
+        if let Ok(client) = HyprctlClient::new() {
+            let command = DispatchCommands::workspace(WorkspaceArg::Id { id: workspace_id });
+            if let Err(e) = client.send_command(command) {
+                println!("Failed to switch workspace: {}", e);
+            }
+        }
+    });
+    button
+}
+
 impl HyprlandListener for Workspaces {
     fn setup_hyprland(&self, event_manager: hyprland_ipc::EventManager) {
         if let Ok(client) = HyprctlClient::new() {
@@ -52,21 +69,7 @@ impl HyprlandListener for Workspaces {
                 let mut buttons = imp.buttons.borrow_mut();
 
                 for workspace in workspaces {
-                    let button = super::WorkspacesButton::new();
-                    button.set_workspace_id(workspace.id);
-
-                    button.connect_clicked(|btn| {
-                        let workspace_id = btn.get_workspace_id();
-
-                        if let Ok(client) = HyprctlClient::new() {
-                            let command =
-                                DispatchCommands::workspace(WorkspaceArg::Id { id: workspace_id });
-                            if let Err(e) = client.send_command(command) {
-                                println!("Failed to switch workspace: {}", e);
-                            }
-                        }
-                    });
-
+                    let button = create_button(workspace.id);
                     buttons.insert(workspace.id, button.clone());
                     self.append(&button);
                 }
@@ -109,6 +112,45 @@ impl HyprlandListener for Workspaces {
             event_manager.subscribe(EventType::FocusedMonitor2, move |event| {
                 if let Event::FocusedMonitor2 { workspace_id, .. } = event {
                     update(workspace_id);
+                }
+            });
+        }
+
+        {
+            let widget = self.clone();
+            event_manager.subscribe(EventType::CreateWorkspaceV2, move |event| {
+                if let Event::CreateWorkspaceV2 { workspace_id, .. } = event {
+                    let imp = widget.imp();
+                    let mut buttons = imp.buttons.borrow_mut();
+
+                    if !buttons.contains_key(&workspace_id) {
+                        let button = create_button(workspace_id);
+
+                        let insert_after =
+                            buttons.range(..workspace_id).next_back().map(|(_, b)| b);
+
+                        match insert_after {
+                            Some(prev_button) => {
+                                widget.insert_child_after(&button, Some(prev_button))
+                            }
+                            None => widget.prepend(&button),
+                        }
+
+                        buttons.insert(workspace_id, button);
+                    }
+                }
+            });
+        }
+
+        {
+            let widget = self.clone();
+            event_manager.subscribe(EventType::DestroyWorkspaceV2, move |event| {
+                if let Event::DestroyWorkspaceV2 { workspace_id, .. } = event {
+                    let imp = widget.imp();
+                    let mut buttons = imp.buttons.borrow_mut();
+                    if let Some(button) = buttons.remove(&workspace_id) {
+                        widget.remove(&button);
+                    }
                 }
             });
         }
