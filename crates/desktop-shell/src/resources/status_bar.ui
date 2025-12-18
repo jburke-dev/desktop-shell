@@ -7,7 +7,10 @@
     <child>
       <object class="GtkCenterBox">
         <property name="start-widget">
-          <object class="GtkBox">
+          <object class="Workspaces" id="workspaces">
+            <style>
+              <class name="workspaces" />
+            </style>
           </object>
         </property>
         <property name="center-widget">

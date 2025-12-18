@@ -1,58 +1,39 @@
-use crate::{Command, Workspace, client::commands::parse_json_response, types::Client};
+use std::{fmt, marker::PhantomData};
 
-#[derive(Debug, Clone)]
-pub struct GetWorkspaces;
+use crate::{Command, Workspace, client::commands::JsonResponse, types::Client};
 
-impl Command for GetWorkspaces {
-    type Response = Vec<Workspace>;
+pub struct Info<T: serde::de::DeserializeOwned> {
+    path: &'static str,
+    _phantom: PhantomData<T>,
+}
 
-    fn command_path(&self) -> String {
-        "workspaces".to_string()
-    }
-
-    fn use_json(&self) -> bool {
-        true
-    }
-
-    fn parse_response(&self, response: String) -> crate::types::Result<Self::Response> {
-        parse_json_response(response)
+impl<T: serde::de::DeserializeOwned> Info<T> {
+    pub(crate) const fn new(path: &'static str) -> Self {
+        Self {
+            path,
+            _phantom: PhantomData,
+        }
     }
 }
 
-#[derive(Debug, Clone)]
-pub struct GetActiveWorkspace;
-
-impl Command for GetActiveWorkspace {
-    type Response = Workspace;
-
-    fn command_path(&self) -> String {
-        "activeworkspace".to_string()
-    }
-
-    fn use_json(&self) -> bool {
-        true
-    }
-
-    fn parse_response(&self, response: String) -> crate::types::Result<Self::Response> {
-        parse_json_response(response)
+impl<T: serde::de::DeserializeOwned> fmt::Display for Info<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "j/{}", self.path)
     }
 }
 
-#[derive(Debug, Clone)]
-pub struct GetActiveWindow;
-
-impl Command for GetActiveWindow {
-    type Response = Client;
-
-    fn command_path(&self) -> String {
-        "activewindow".to_string()
-    }
-
-    fn use_json(&self) -> bool {
-        true
-    }
-
-    fn parse_response(&self, response: String) -> crate::types::Result<Self::Response> {
-        parse_json_response(response)
-    }
+impl<T: serde::de::DeserializeOwned> Command for Info<T> {
+    type Response = JsonResponse<T>;
 }
+
+pub struct InfoCommands {
+    pub workspaces: Info<Vec<Workspace>>,
+    pub active_workspace: Info<Workspace>,
+    pub active_window: Info<Client>,
+}
+
+pub const INFO: InfoCommands = InfoCommands {
+    workspaces: Info::new("workspaces"),
+    active_workspace: Info::new("activeworkspace"),
+    active_window: Info::new("activewindow"),
+};

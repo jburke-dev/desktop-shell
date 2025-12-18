@@ -7,6 +7,10 @@ use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 
 use crate::client::commands::Command;
+pub use crate::client::{
+    dispatch::{Dispatch, DispatchCommands, WorkspaceArg},
+    info::INFO,
+};
 use crate::sockets::Socket;
 
 pub struct HyprctlClient {
@@ -19,16 +23,19 @@ impl HyprctlClient {
         Ok(Self { socket_path })
     }
 
-    pub fn send_command<C: Command>(&self, command: C) -> crate::types::Result<C::Response> {
+    pub fn send_command<C: Command + ToString>(
+        &self,
+        command: C,
+    ) -> crate::types::Result<C::Response> {
         let mut stream = UnixStream::connect(&self.socket_path)?;
 
-        let command_str = command.format_command();
+        let command_str = command.to_string();
         stream.write_all(command_str.as_bytes())?;
 
         let mut reader = BufReader::new(stream);
         let mut response = String::new();
         reader.read_to_string(&mut response)?;
 
-        command.parse_response(response)
+        response.parse()
     }
 }

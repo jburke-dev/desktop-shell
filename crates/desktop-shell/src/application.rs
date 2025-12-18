@@ -9,7 +9,7 @@ use gtk4::{
     glib,
     prelude::GtkWindowExt,
 };
-use hyprland_ipc::EventManager;
+use hyprland_ipc::{EventManager, HyprlandListener};
 
 const APP_ID: &str = "dev.chesurah.shell";
 pub struct Application {

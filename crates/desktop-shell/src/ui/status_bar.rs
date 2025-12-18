@@ -1,8 +1,10 @@
 pub mod clock;
 pub mod window_title;
+pub mod workspaces;
 
 use gtk4::{CompositeTemplate, gio, prelude::*, subclass::prelude::*};
 use gtk4_layer_shell::LayerShell;
+use hyprland_ipc::HyprlandListener;
 
 mod imp {
     use glib::subclass;
@@ -14,6 +16,8 @@ mod imp {
     pub struct StatusBar {
         #[template_child]
         pub window_title: gtk4::TemplateChild<window_title::WindowTitle>,
+        #[template_child]
+        pub workspaces: gtk4::TemplateChild<workspaces::Workspaces>,
     }
 
     #[glib::object_subclass]
@@ -70,8 +74,17 @@ impl StatusBar {
             .build(gio::Cancellable::NONE)
             .unwrap()
     }
+}
 
-    pub fn setup_hyprland(&self, event_manager: hyprland_ipc::EventManager) {
-        self.imp().window_title.setup_hyprland(event_manager);
+impl HyprlandListener for StatusBar {
+    fn setup_hyprland(&self, event_manager: hyprland_ipc::EventManager) {
+        {
+            let evt = event_manager.clone();
+            self.imp().window_title.setup_hyprland(evt);
+        }
+        {
+            let evt = event_manager.clone();
+            self.imp().workspaces.setup_hyprland(evt);
+        }
     }
 }

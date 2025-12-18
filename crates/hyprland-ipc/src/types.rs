@@ -12,11 +12,13 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Default)]
 pub struct Workspace {
     pub id: i32,
     pub name: String,
     pub monitor: String,
+    #[serde(rename = "monitorID")]
+    pub monitor_id: i32,
     pub windows: i32,
     #[serde(rename = "hasfullscreen")]
     pub has_fullscreen: bool,
@@ -24,6 +26,8 @@ pub struct Workspace {
     pub last_window: String,
     #[serde(rename = "lastwindowtitle")]
     pub last_window_title: String,
+    #[serde(rename = "ispersistent")]
+    pub is_persistent: bool,
 }
 
 #[derive(Debug, Deserialize)]
