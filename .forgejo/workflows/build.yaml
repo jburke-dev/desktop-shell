@@ -1,0 +1,14 @@
+name: Build
+
+jobs:
+  build:
+    runs-on: nix
+    steps:
+      - uses: actions/checkout@v4
+      - run: nix build .
+
+"on":
+  push:
+    branches:
+      - main
+  workflow_dispatch:
