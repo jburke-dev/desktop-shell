@@ -5,6 +5,8 @@ jobs:
     runs-on: nix
     steps:
       - uses: actions/checkout@v4
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@main
       - run: nix build .
 
 "on":
