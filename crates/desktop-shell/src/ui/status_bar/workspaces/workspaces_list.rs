@@ -52,7 +52,7 @@ fn create_button(workspace_id: i32) -> super::WorkspacesButton {
         if let Ok(client) = HyprctlClient::new() {
             let command = DispatchCommands::workspace(WorkspaceArg::Id { id: workspace_id });
             if let Err(e) = client.send_command(command) {
-                println!("Failed to switch workspace: {}", e);
+                log::warn!("Failed to switch workspace: {}", e);
             }
         }
     });
