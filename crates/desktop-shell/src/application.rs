@@ -19,6 +19,8 @@ pub struct Application {
 
 impl Application {
     pub fn new() -> Self {
+        crate::logging::init_logging().unwrap();
+        log::info!("Setting up application...");
         resources_register_include!("desktop-shell.gresource")
             .expect("Failed to register resources");
         let app = gtk4::Application::builder().application_id(APP_ID).build();

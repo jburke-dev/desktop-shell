@@ -179,14 +179,15 @@ impl EventManager {
                         if event.event_type().is_some() {
                             let _ = sender.send_blocking(event);
                         } else {
-                            println!("Failed to parse event line {}", event_str);
+                            log::warn!("Failed to parse event line {}", event_str);
                         }
                     } else {
-                        println!("Failed to read line");
+                        log::error!("Failed to read line");
                     }
                 }
             } else {
-                println!("Couldn't connect to event socket");
+                log::error!("Couldn't connect to event socket");
+                // TODO: should this panic?
             }
         });
 

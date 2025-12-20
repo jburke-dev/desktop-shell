@@ -13,3 +13,4 @@ thiserror = { workspace = true }
 async-channel = { workspace = true }
 glib = { workspace = true }
 gio = { workspace = true }
+log = { workspace = true }

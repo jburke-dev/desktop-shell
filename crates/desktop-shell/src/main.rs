@@ -1,4 +1,5 @@
 mod application;
+mod logging;
 mod ui;
 
 use application::Application;
