@@ -8,6 +8,9 @@ use hyprland_ipc::HyprlandListener;
 
 mod imp {
     use glib::subclass;
+    use gtk4_layer_shell::{Edge, Layer};
+
+    use crate::ui::util::LayerShellHelper;
 
     use super::*;
 
@@ -43,12 +46,9 @@ mod imp {
 
             // Setup layer shell
             let obj = self.obj();
-            obj.init_layer_shell();
-            obj.set_layer(gtk4_layer_shell::Layer::Top);
-            obj.set_anchor(gtk4_layer_shell::Edge::Top, true);
-            obj.set_anchor(gtk4_layer_shell::Edge::Left, true);
-            obj.set_anchor(gtk4_layer_shell::Edge::Right, true);
-            obj.set_exclusive_zone(30);
+            LayerShellHelper::new(Layer::Top, vec![Edge::Top, Edge::Left, Edge::Right])
+                .exclusive_zone(30)
+                .setup_for(obj);
         }
     }
 
