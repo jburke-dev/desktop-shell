@@ -47,7 +47,7 @@ mod imp {
             // Setup layer shell
             let obj = self.obj();
             LayerShellHelper::new(Layer::Top, vec![Edge::Top, Edge::Left, Edge::Right])
-                .exclusive_zone(30)
+                .auto_exclusive_zone()
                 .setup_for(obj);
         }
     }

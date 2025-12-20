@@ -1,10 +1,10 @@
-use glib::object::IsA;
 use gtk4_layer_shell::{Edge, Layer, LayerShell};
 
 pub struct LayerShellHelper {
     anchors: Vec<Edge>,
     exclusive_zone: Option<i32>,
     layer: Layer,
+    auto_exclusive_zone: bool,
 }
 
 impl LayerShellHelper {
@@ -13,12 +13,20 @@ impl LayerShellHelper {
             anchors,
             layer,
             exclusive_zone: None,
+            auto_exclusive_zone: false,
         }
     }
 
     pub fn exclusive_zone(self, zone: i32) -> Self {
         Self {
             exclusive_zone: Some(zone),
+            ..self
+        }
+    }
+
+    pub fn auto_exclusive_zone(self) -> Self {
+        Self {
+            auto_exclusive_zone: true,
             ..self
         }
     }
@@ -33,7 +41,9 @@ impl LayerShellHelper {
         for item in self.anchors.iter() {
             obj.set_anchor(*item, true);
         }
-        if let Some(zone) = self.exclusive_zone {
+        if self.auto_exclusive_zone {
+            obj.auto_exclusive_zone_enable();
+        } else if let Some(zone) = self.exclusive_zone {
             obj.set_exclusive_zone(zone);
         }
     }
