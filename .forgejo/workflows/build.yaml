@@ -6,7 +6,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: nix build .
-      - run: |
+      - name: Push result to local cache
+        run: |
           attic login homelab https://cache.apps.chesurah.net ${{ secrets.ATTIC_PUSH_TOKEN }}
           attic push homelab ./result
 
