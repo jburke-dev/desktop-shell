@@ -1,4 +1,5 @@
 mod application;
+mod ipc;
 mod logging;
 mod ui;
 

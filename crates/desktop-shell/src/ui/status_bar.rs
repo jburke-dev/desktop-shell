@@ -3,7 +3,6 @@ pub mod window_title;
 pub mod workspaces;
 
 use gtk4::{CompositeTemplate, gio, prelude::*, subclass::prelude::*};
-use gtk4_layer_shell::LayerShell;
 use hyprland_ipc::HyprlandListener;
 
 mod imp {

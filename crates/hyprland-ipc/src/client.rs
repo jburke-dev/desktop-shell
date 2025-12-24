@@ -18,7 +18,7 @@ pub struct HyprctlClient {
 }
 
 impl HyprctlClient {
-    pub fn new() -> crate::types::Result<Self> {
+    pub fn new() -> desktop_shell_common::Result<Self> {
         let socket_path = Socket::Command.get_socket_path()?;
         Ok(Self { socket_path })
     }
@@ -26,7 +26,7 @@ impl HyprctlClient {
     pub fn send_command<C: Command + ToString>(
         &self,
         command: C,
-    ) -> crate::types::Result<C::Response> {
+    ) -> desktop_shell_common::Result<C::Response> {
         let mut stream = UnixStream::connect(&self.socket_path)?;
 
         let command_str = command.to_string();

@@ -13,7 +13,7 @@ impl Socket {
         }
     }
 
-    pub fn get_socket_path(&self) -> crate::types::Result<PathBuf> {
+    pub fn get_socket_path(&self) -> desktop_shell_common::Result<PathBuf> {
         let runtime_dir = std::env::var("XDG_RUNTIME_DIR")?;
         let hypr_instance = std::env::var("HYPRLAND_INSTANCE_SIGNATURE")?;
         let socket_path = PathBuf::from(runtime_dir)

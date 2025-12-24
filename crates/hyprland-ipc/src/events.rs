@@ -164,7 +164,7 @@ impl EventManager {
             .push(Box::new(callback));
     }
 
-    pub fn start(&self) -> crate::types::Result<()> {
+    pub fn start(&self) -> desktop_shell_common::Result<()> {
         let event_socket = Socket::Event.get_socket_path()?;
         let sender = self.sender.clone();
 

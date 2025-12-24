@@ -7,7 +7,7 @@ use std::{
 use serde::de::DeserializeOwned;
 
 pub trait Command {
-    type Response: FromStr<Err = crate::types::Error>;
+    type Response: FromStr<Err = desktop_shell_common::Error>;
 }
 
 #[derive(Debug, Clone)]
@@ -42,7 +42,7 @@ pub struct SuccessResponse {
 }
 
 impl FromStr for SuccessResponse {
-    type Err = crate::types::Error;
+    type Err = desktop_shell_common::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Ok(Self {
@@ -55,7 +55,7 @@ impl FromStr for SuccessResponse {
 pub struct JsonResponse<T>(pub T);
 
 impl<T: DeserializeOwned> FromStr for JsonResponse<T> {
-    type Err = crate::types::Error;
+    type Err = desktop_shell_common::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Ok(JsonResponse(serde_json::from_str(s)?))

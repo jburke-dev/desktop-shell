@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 serde = { workspace = true }
+desktop-shell-common = { path = "../desktop-shell-common" }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 async-channel = { workspace = true }

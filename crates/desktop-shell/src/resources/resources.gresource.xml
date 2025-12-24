@@ -5,5 +5,6 @@
     <file compressed="true" preprocess="xml-stripblanks">clock.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">status_bar.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">workspaces_button.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">launcher.ui</file>
   </gresource>
 </gresources>

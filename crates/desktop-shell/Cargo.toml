@@ -11,9 +11,12 @@ gtk4 = { workspace = true }
 gtk4-layer-shell = { workspace = true }
 glib = { workspace = true }
 hyprland-ipc = { path = "../hyprland-ipc" }
+desktop-shell-common = { path = "../desktop-shell-common" }
 chrono = { workspace = true }
 log = { workspace = true }
 simplelog = { workspace = true }
+interprocess = { workspace = true }
+async-channel = { workspace = true }
 
 [build-dependencies]
 grass = "0.13.4"

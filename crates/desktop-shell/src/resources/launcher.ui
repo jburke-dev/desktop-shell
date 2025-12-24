@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="Launcher" parent="GtkApplicationWindow">
+    <style>
+      <class name="launcher" />
+    </style>
+    <child>
+      <object class="GtkBox">
+      </object>
+    </child>
+  </template>
+</interface>
